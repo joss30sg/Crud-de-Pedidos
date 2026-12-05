@@ -84,7 +84,7 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"username\": \"admin\",\n  \"password\": \"Admin@2026!\"\n}"
+							"raw": "{\n  \"username\": \"admin\",\n  \"password\": \"{{admin_password}}\"\n}"
 						},
 						"url": {
 							"raw": "{{base_url}}/api/auth/login",
@@ -443,6 +443,12 @@
 		}
 	],
 	"variable": [
+		{
+			"key": "admin_password",
+			"value": "",
+			"type": "string",
+			"description": "Contraseña del admin: la de Seed:AdminPassword o la generada en el log del backend"
+		},
 		{
 			"key": "base_url",
 			"value": "http://localhost:5000",

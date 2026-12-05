@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+using Serilog;
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
@@ -11,7 +13,6 @@ using OrderManagementAPI.Application.Validators.Orders;
 using OrderManagementAPI.Infrastructure.Data;
 using OrderManagementAPI.Infrastructure.Security;
 using OrderManagementAPI.Infrastructure.Services;
-using OrderManagementAPI.Infrastructure.Mapping;
 
 namespace OrderManagementAPI.Api.Extensions;
 
@@ -23,7 +24,6 @@ public static class ServiceCollectionExtensions
             .AddDatabaseServices(configuration)
             .AddAuthenticationServices(configuration)
             .AddValidationServices()
-            .AddMappingServices()
             .AddBusinessServices()
             .AddSwaggerServices();
 
@@ -49,8 +49,18 @@ public static class ServiceCollectionExtensions
     {
         var jwtSettings = configuration.GetSection("JwtSettings");
         
-        var secretKey = jwtSettings.GetValue<string>("SecretKey")
-            ?? throw new InvalidOperationException("JwtSettings:SecretKey no configurada");
+        // La clave se define con JwtSettings__SecretKey (variable de entorno o user-secrets).
+        // Si falta, se usa una clave aleatoria temporal: los tokens dejan de valer al reiniciar.
+        var secretKey = jwtSettings.GetValue<string>("SecretKey");
+        if (string.IsNullOrWhiteSpace(secretKey))
+        {
+            secretKey = Convert.ToBase64String(RandomNumberGenerator.GetBytes(64));
+            Log.Warning("[JWT] JwtSettings__SecretKey no está definido; se generó una clave temporal para esta ejecución");
+        }
+        else if (secretKey.Length < 32)
+        {
+            throw new InvalidOperationException("JwtSettings:SecretKey debe tener al menos 32 caracteres");
+        }
         
         var issuer = jwtSettings.GetValue<string>("Issuer") ?? "OrderManagementAPI";
         var audience = jwtSettings.GetValue<string>("Audience") ?? "OrderManagementClient";
@@ -86,12 +96,6 @@ public static class ServiceCollectionExtensions
         services.AddValidatorsFromAssemblyContaining<CreateOrderValidator>();
         services.AddValidatorsFromAssemblyContaining<UpdateOrderValidator>();
 
-        return services;
-    }
-
-    private static IServiceCollection AddMappingServices(this IServiceCollection services)
-    {
-        services.AddAutoMapper(typeof(MappingProfile));
         return services;
     }
 

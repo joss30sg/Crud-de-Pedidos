@@ -126,7 +126,7 @@ Las migraciones se aplican automáticamente al iniciar la aplicación.
     "DefaultConnection": "Server=(localdb)\\mssqllocaldb;Database=OrderManagementDB;Trusted_Connection=true;"
   },
   "JwtSettings": {
-    "SecretKey": "your-super-secret-key-change-this-in-production-minimum-32-characters",
+    "SecretKey": "",
     "Issuer": "OrderManagementAPI",
     "Audience": "OrderManagementClient",
     "ExpirationMinutes": 60

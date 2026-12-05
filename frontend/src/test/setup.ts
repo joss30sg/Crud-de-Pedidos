@@ -33,7 +33,7 @@ Object.defineProperty(window, 'localStorage', {
 window.confirm = vi.fn(() => true);
 
 // Mock de console methods
-global.console = {
+globalThis.console = {
   ...console,
   error: vi.fn(),
   warn: vi.fn(),

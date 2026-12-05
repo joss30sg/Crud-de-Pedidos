@@ -1,4 +1,4 @@
-using AutoMapper;
+using OrderManagementAPI.Infrastructure.Mapping;
 using OrderManagementAPI.Application.DTOs.Auth;
 using OrderManagementAPI.Application.Interfaces;
 using OrderManagementAPI.Domain.Entities;
@@ -13,18 +13,15 @@ public class AuthService : IAuthService
 {
     private readonly ApplicationDbContext _context;
     private readonly IJwtTokenService _tokenService;
-    private readonly IMapper _mapper;
     private readonly ILogger<AuthService> _logger;
 
     public AuthService(
         ApplicationDbContext context,
         IJwtTokenService tokenService,
-        IMapper mapper,
         ILogger<AuthService> logger)
     {
         _context = context ?? throw new ArgumentNullException(nameof(context));
         _tokenService = tokenService ?? throw new ArgumentNullException(nameof(tokenService));
-        _mapper = mapper ?? throw new ArgumentNullException(nameof(mapper));
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
     }
 
@@ -69,7 +66,7 @@ public class AuthService : IAuthService
                 Success = true,
                 Message = "Registro completado exitosamente",
                 Token = token,
-                User = _mapper.Map<UserResponse>(user)
+                User = user.ToResponse()
             };
         }
         catch (DbUpdateException ex)
@@ -118,7 +115,7 @@ public class AuthService : IAuthService
                 Success = true,
                 Message = "Autenticación completada",
                 Token = token,
-                User = _mapper.Map<UserResponse>(user)
+                User = user.ToResponse()
             };
         }
         catch (Exception ex)
@@ -142,7 +139,7 @@ public class AuthService : IAuthService
                 .AsNoTracking()
                 .FirstOrDefaultAsync(u => u.Id == userId && u.IsActive);
 
-            return user == null ? null : _mapper.Map<UserResponse>(user);
+            return user == null ? null : user.ToResponse();
         }
         catch (Exception ex)
         {

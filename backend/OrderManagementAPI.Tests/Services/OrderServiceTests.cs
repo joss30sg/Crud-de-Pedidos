@@ -1,14 +1,12 @@
 using Xunit;
 using Moq;
 using FluentAssertions;
-using AutoMapper;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using OrderManagementAPI.Application.DTOs.Orders;
 using OrderManagementAPI.Application.Interfaces;
 using OrderManagementAPI.Domain.Entities;
 using OrderManagementAPI.Infrastructure.Data;
-using OrderManagementAPI.Infrastructure.Mapping;
 using OrderManagementAPI.Infrastructure.Services;
 
 namespace OrderManagementAPI.Tests.Services;
@@ -32,10 +30,7 @@ public class OrderServiceTests
         _context = new ApplicationDbContext(options);
         _loggerMock = new Mock<ILogger<OrderService>>();
 
-        // Mapper real con el perfil de la aplicación (misma configuración que en producción)
-        var mapper = new MapperConfiguration(cfg => cfg.AddProfile<MappingProfile>()).CreateMapper();
-
-        _orderService = new OrderService(_context, mapper, _loggerMock.Object);
+        _orderService = new OrderService(_context, _loggerMock.Object);
     }
 
     #region GetOrderById

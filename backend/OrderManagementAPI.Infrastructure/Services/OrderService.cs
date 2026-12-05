@@ -1,4 +1,4 @@
-using AutoMapper;
+using OrderManagementAPI.Infrastructure.Mapping;
 using OrderManagementAPI.Application.DTOs.Orders;
 using OrderManagementAPI.Application.Interfaces;
 using OrderManagementAPI.Domain.Entities;
@@ -17,7 +17,6 @@ namespace OrderManagementAPI.Infrastructure.Services;
 public class OrderService : IOrderService
 {
     private readonly ApplicationDbContext _context;
-    private readonly IMapper _mapper;
     private readonly ILogger<OrderService> _logger;
     private readonly IAsyncPolicy<bool> _resiliencePolicy;
 
@@ -29,11 +28,9 @@ public class OrderService : IOrderService
 
     public OrderService(
         ApplicationDbContext context,
-        IMapper mapper,
         ILogger<OrderService> logger)
     {
         _context = context ?? throw new ArgumentNullException(nameof(context));
-        _mapper = mapper ?? throw new ArgumentNullException(nameof(mapper));
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
 
         // Configurar política de reintentos para operaciones de base de datos
@@ -141,7 +138,7 @@ public class OrderService : IOrderService
                 .Include(o => o.Items)
                 .FirstOrDefaultAsync(o => o.Id == order.Id);
 
-            return _mapper.Map<OrderResponse>(createdOrder);
+            return createdOrder.ToResponse();
         }
         catch (DbUpdateException ex)
         {
@@ -183,7 +180,7 @@ public class OrderService : IOrderService
                 return null;
             }
 
-            return _mapper.Map<OrderResponse>(order);
+            return order.ToResponse();
         }
         catch (Exception ex)
         {
@@ -215,7 +212,7 @@ public class OrderService : IOrderService
                 .OrderByDescending(o => o.CreatedAt)
                 .ToListAsync();
 
-            return _mapper.Map<List<OrderResponse>>(orders);
+            return orders.ToResponse();
         }
         catch (Exception ex)
         {
@@ -309,7 +306,7 @@ public class OrderService : IOrderService
                 .Include(o => o.Items)
                 .FirstOrDefaultAsync(o => o.Id == orderId);
 
-            return _mapper.Map<OrderResponse>(updatedOrder);
+            return updatedOrder.ToResponse();
         }
         catch (DbUpdateException ex)
         {
@@ -398,7 +395,7 @@ public class OrderService : IOrderService
                 .ToListAsync();
 
             _logger.LogInformation($"[AUDIT] Admin obtiene todos los pedidos: Cantidad={orders.Count}");
-            return _mapper.Map<List<OrderResponse>>(orders);
+            return orders.ToResponse();
         }
         catch (Exception ex)
         {
@@ -445,7 +442,7 @@ public class OrderService : IOrderService
             });
 
             _logger.LogInformation($"[AUDIT] Pedido aprobado: ID={orderId} | OrderNumber={order.OrderNumber} | Timestamp={DateTime.UtcNow:O}");
-            return _mapper.Map<OrderResponse>(order);
+            return order.ToResponse();
         }
         catch (DbUpdateException ex)
         {
@@ -504,7 +501,7 @@ public class OrderService : IOrderService
             });
 
             _logger.LogInformation($"[AUDIT] Pedido rechazado: ID={orderId} | OrderNumber={order.OrderNumber} | Reason={reason} | Timestamp={DateTime.UtcNow:O}");
-            return _mapper.Map<OrderResponse>(order);
+            return order.ToResponse();
         }
         catch (DbUpdateException ex)
         {

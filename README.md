@@ -91,13 +91,22 @@ npm run dev
 # ✅ Frontend ejecutándose en: http://localhost:3000
 ```
 
-### 🔐 Credenciales de Admin Predeterminadas
+### 🔐 Credenciales del Admin
 
+El repositorio **no guarda contraseñas ni claves**. Al crear la base de datos, el backend crea el usuario `admin`:
+
+- Si defines `Seed:AdminPassword`, usa esa contraseña.
+- Si no, genera una aleatoria y la muestra **una vez** en el log del backend (`[SEEDING] ... Contraseña generada`).
+
+Para fijar tus propios valores en desarrollo, usa *user-secrets* (se guardan fuera del repositorio):
+
+```bash
+cd backend/OrderManagementAPI.Api
+dotnet user-secrets set "Seed:AdminPassword" "<tu-contraseña-admin>"
+dotnet user-secrets set "JwtSettings:SecretKey" "<clave-de-al-menos-32-caracteres>"
 ```
-Usuario:    admin
-Contraseña: Admin@123
-Rol:        Administrador
-```
+
+Si no defines `JwtSettings:SecretKey`, se genera una clave temporal en cada arranque (los tokens dejan de valer al reiniciar). En Postman, escribe la contraseña del admin en la variable `admin_password`.
 
 ---
 
@@ -152,7 +161,7 @@ npm install
 # Iniciar servidor de desarrollo
 npm run dev
 
-# Esperado: "VITE v5.x.x ready in XXX ms"
+# Esperado: "VITE v7.x.x ready in XXX ms"
 # Frontend disponible en: http://localhost:3000
 ```
 
@@ -161,7 +170,7 @@ npm run dev
 1. Abre tu navegador en: http://localhost:3000
 2. Usa las credenciales de admin:
    - Usuario: admin
-   - Contraseña: Admin@123
+   - Contraseña: la de `Seed:AdminPassword` (o la generada en el log del backend)
 3. ¡Listo! Puedes navegar y usar la aplicación
 ```
 

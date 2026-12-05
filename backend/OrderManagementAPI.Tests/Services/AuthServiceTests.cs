@@ -1,7 +1,6 @@
 using Xunit;
 using Moq;
 using FluentAssertions;
-using AutoMapper;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using OrderManagementAPI.Application.DTOs.Auth;
@@ -21,7 +20,6 @@ public class AuthServiceTests
 {
     private readonly ApplicationDbContext _context;
     private readonly Mock<IJwtTokenService> _tokenServiceMock;
-    private readonly Mock<IMapper> _mapperMock;
     private readonly Mock<ILogger<AuthService>> _loggerMock;
     private readonly AuthService _authService;
 
@@ -34,10 +32,9 @@ public class AuthServiceTests
 
         _context = new ApplicationDbContext(options);
         _tokenServiceMock = new Mock<IJwtTokenService>();
-        _mapperMock = new Mock<IMapper>();
         _loggerMock = new Mock<ILogger<AuthService>>();
 
-        _authService = new AuthService(_context, _tokenServiceMock.Object, _mapperMock.Object, _loggerMock.Object);
+        _authService = new AuthService(_context, _tokenServiceMock.Object, _loggerMock.Object);
     }
 
     #region Registro
@@ -65,9 +62,6 @@ public class AuthServiceTests
 
         _tokenServiceMock.Setup(x => x.GenerateToken(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>()))
             .Returns(expectedToken);
-
-        _mapperMock.Setup(x => x.Map<UserResponse>(It.IsAny<User>()))
-            .Returns(new UserResponse { Id = expectedUser.Id, Username = expectedUser.Username });
 
         // Act
         var result = await _authService.RegisterAsync(request);
@@ -178,9 +172,6 @@ public class AuthServiceTests
         _tokenServiceMock.Setup(x => x.GenerateToken(user.Id, user.Username, It.IsAny<string>()))
             .Returns(expectedToken);
 
-        _mapperMock.Setup(x => x.Map<UserResponse>(It.IsAny<User>()))
-            .Returns(new UserResponse { Id = user.Id, Username = user.Username });
-
         // Act
         var result = await _authService.LoginAsync(request);
 
@@ -253,9 +244,6 @@ public class AuthServiceTests
         };
         _context.Users.Add(user);
         await _context.SaveChangesAsync();
-
-        _mapperMock.Setup(x => x.Map<UserResponse>(It.IsAny<User>()))
-            .Returns(new UserResponse { Id = user.Id, Username = user.Username, Email = user.Email });
 
         // Act
         var result = await _authService.GetUserByIdAsync(user.Id);
