@@ -8,6 +8,7 @@ using OrderManagementAPI.Application.DTOs.Orders;
 using OrderManagementAPI.Application.Interfaces;
 using OrderManagementAPI.Domain.Entities;
 using OrderManagementAPI.Infrastructure.Data;
+using OrderManagementAPI.Infrastructure.Mapping;
 using OrderManagementAPI.Infrastructure.Services;
 
 namespace OrderManagementAPI.Tests.Services;
@@ -31,7 +32,10 @@ public class OrderServiceTests
         _context = new ApplicationDbContext(options);
         _loggerMock = new Mock<ILogger<OrderService>>();
 
-        _orderService = new OrderService(_context, _loggerMock.Object);
+        // Mapper real con el perfil de la aplicación (misma configuración que en producción)
+        var mapper = new MapperConfiguration(cfg => cfg.AddProfile<MappingProfile>()).CreateMapper();
+
+        _orderService = new OrderService(_context, mapper, _loggerMock.Object);
     }
 
     #region GetOrderById
@@ -62,7 +66,7 @@ public class OrderServiceTests
         // Assert
         result.Should().NotBeNull();
         result!.Id.Should().Be(order.Id);
-        result.OrderNumber.Should().Be(order.OrderNumber);
+        result.NumeroPedido.Should().Be(order.OrderNumber);
         result.Description.Should().Be("Test Order");
     }
 
@@ -147,7 +151,7 @@ public class OrderServiceTests
         // Assert
         result.Should().NotBeNull();
         result!.Description.Should().Be("New Order");
-        result.TotalAmount.Should().Be(200.00m);  // (2*50) + (1*100)
+        result.Total.Should().Be(200.00m);  // (2*50) + (1*100)
         result.Items.Should().HaveCount(2);
     }
 
@@ -169,10 +173,11 @@ public class OrderServiceTests
         };
 
         // Act
-        var result = await _orderService.CreateOrderAsync(user.Id, createRequest);
+        var act = () => _orderService.CreateOrderAsync(user.Id, createRequest);
 
-        // Assert
-        result.Should().BeNull();  // Validación fallida
+        // Assert: el servicio rechaza el pedido con total 0
+        await act.Should().ThrowAsync<InvalidOperationException>()
+            .WithMessage("*total del pedido debe ser mayor a 0*");
     }
 
     #endregion
@@ -209,7 +214,7 @@ public class OrderServiceTests
         // Assert
         result.Should().NotBeNull();
         result!.Description.Should().Be("Updated Description");
-        result.Status.Should().Be(1);
+        result.Estado.Should().Be("Confirmado");
     }
 
     [Fact]
@@ -347,8 +352,8 @@ public class OrderServiceTests
 
         // Assert
         result.Should().HaveCount(1);
-        result[0].OrderNumber.Should().Be("ORD-001");
-        result.All(o => !o.IsDeleted).Should().BeTrue();
+        result[0].NumeroPedido.Should().Be("ORD-001");
+        result.Should().NotContain(o => o.NumeroPedido == "ORD-002");
     }
 
     #endregion

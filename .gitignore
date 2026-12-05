@@ -47,7 +47,7 @@ artifacts/
 *.ldf
 *.mdf.bak
 LocalDB/
-Data/
+/Data/
 *.db-shm
 *.db-wal
 

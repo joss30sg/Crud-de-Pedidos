@@ -92,8 +92,8 @@ describe('Login Component', () => {
   it('should show register link', () => {
     renderLogin();
 
-    expect(screen.getByText(/¿No tiene cuenta/i)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /regístrese/i })).toBeInTheDocument();
+    expect(screen.getByText(/¿No tienes cuenta/i)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /crear una nueva/i })).toBeInTheDocument();
   });
 
   it('should handle form submission', async () => {

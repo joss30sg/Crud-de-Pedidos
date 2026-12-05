@@ -168,7 +168,7 @@ public class AuthServiceTests
         _context.Users.Add(user);
         await _context.SaveChangesAsync();
 
-        var request = new LoginRequest
+        var request = new UserLoginRequest
         {
             Username = username,
             Password = password
@@ -204,7 +204,7 @@ public class AuthServiceTests
         _context.Users.Add(user);
         await _context.SaveChangesAsync();
 
-        var request = new LoginRequest
+        var request = new UserLoginRequest
         {
             Username = "testuser",
             Password = "WrongPassword123!"
@@ -215,14 +215,14 @@ public class AuthServiceTests
 
         // Assert
         result.Success.Should().BeFalse();
-        result.Message.Should().Contain("Usuario o contraseña inválido");
+        result.Message.Should().Contain("Credenciales inválidas");
     }
 
     [Fact]
     public async Task LoginAsync_WithNonexistentUser_ReturnsFailure()
     {
         // Arrange
-        var request = new LoginRequest
+        var request = new UserLoginRequest
         {
             Username = "nonexistentuser",
             Password = "AnyPassword123!"
@@ -233,15 +233,15 @@ public class AuthServiceTests
 
         // Assert
         result.Success.Should().BeFalse();
-        result.Message.Should().Contain("Usuario o contraseña inválido");
+        result.Message.Should().Contain("Credenciales inválidas");
     }
 
     #endregion
 
-    #region GetProfile
+    #region GetUserById
 
     [Fact]
-    public async Task GetProfileAsync_WithValidUserId_ReturnsUserProfile()
+    public async Task GetUserByIdAsync_WithValidUserId_ReturnsUserProfile()
     {
         // Arrange
         var user = new User
@@ -258,7 +258,7 @@ public class AuthServiceTests
             .Returns(new UserResponse { Id = user.Id, Username = user.Username, Email = user.Email });
 
         // Act
-        var result = await _authService.GetProfileAsync(user.Id);
+        var result = await _authService.GetUserByIdAsync(user.Id);
 
         // Assert
         result.Should().NotBeNull();
@@ -267,10 +267,10 @@ public class AuthServiceTests
     }
 
     [Fact]
-    public async Task GetProfileAsync_WithInvalidUserId_ReturnsNull()
+    public async Task GetUserByIdAsync_WithInvalidUserId_ReturnsNull()
     {
         // Act
-        var result = await _authService.GetProfileAsync(999);
+        var result = await _authService.GetUserByIdAsync(999);
 
         // Assert
         result.Should().BeNull();

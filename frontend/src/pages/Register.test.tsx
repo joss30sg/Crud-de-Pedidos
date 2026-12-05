@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import Register from '@/pages/Register';
 import { BrowserRouter } from 'react-router-dom';
@@ -25,9 +25,9 @@ describe('Register Component', () => {
 
     expect(screen.getByLabelText(/usuario/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/email/i)).toBeInTheDocument();
-    expect(screen.getByLabelText(/^contraseña/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/^\W*contraseña/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/confirmar contraseña/i)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /registrarse/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /crear cuenta/i })).toBeInTheDocument();
   });
 
   it('should validate username length', async () => {
@@ -37,7 +37,7 @@ describe('Register Component', () => {
     const usernameInput = screen.getByLabelText(/usuario/i);
     await user.type(usernameInput, 'ab');  // 2 caracteres
 
-    const submitButton = screen.getByRole('button', { name: /registrarse/i });
+    const submitButton = screen.getByRole('button', { name: /crear cuenta/i });
     await user.click(submitButton);
 
     await waitFor(() => {
@@ -52,8 +52,10 @@ describe('Register Component', () => {
     const emailInput = screen.getByLabelText(/email/i);
     await user.type(emailInput, 'invalid-email');
 
-    const submitButton = screen.getByRole('button', { name: /registrarse/i });
-    await user.click(submitButton);
+    // El input type="email" bloquea el envío nativo con un email inválido;
+    // se envía el formulario directamente para probar la validación propia del componente.
+    const submitButton = screen.getByRole('button', { name: /crear cuenta/i });
+    fireEvent.submit(submitButton.closest('form')!);
 
     await waitFor(() => {
       expect(screen.getByText(/email no es válido/i)).toBeInTheDocument();
@@ -64,10 +66,10 @@ describe('Register Component', () => {
     renderRegister();
     const user = userEvent.setup();
 
-    const passwordInput = screen.getByLabelText(/^contraseña/i);
+    const passwordInput = screen.getByLabelText(/^\W*contraseña/i);
     await user.type(passwordInput, 'Short1!');  // 7 caracteres
 
-    const submitButton = screen.getByRole('button', { name: /registrarse/i });
+    const submitButton = screen.getByRole('button', { name: /crear cuenta/i });
     await user.click(submitButton);
 
     await waitFor(() => {
@@ -79,10 +81,10 @@ describe('Register Component', () => {
     renderRegister();
     const user = userEvent.setup();
 
-    const passwordInput = screen.getByLabelText(/^contraseña/i);
+    const passwordInput = screen.getByLabelText(/^\W*contraseña/i);
     await user.type(passwordInput, 'lowercase123!');
 
-    const submitButton = screen.getByRole('button', { name: /registrarse/i });
+    const submitButton = screen.getByRole('button', { name: /crear cuenta/i });
     await user.click(submitButton);
 
     await waitFor(() => {
@@ -94,10 +96,10 @@ describe('Register Component', () => {
     renderRegister();
     const user = userEvent.setup();
 
-    const passwordInput = screen.getByLabelText(/^contraseña/i);
+    const passwordInput = screen.getByLabelText(/^\W*contraseña/i);
     await user.type(passwordInput, 'UPPERCASE123!');
 
-    const submitButton = screen.getByRole('button', { name: /registrarse/i });
+    const submitButton = screen.getByRole('button', { name: /crear cuenta/i });
     await user.click(submitButton);
 
     await waitFor(() => {
@@ -109,10 +111,10 @@ describe('Register Component', () => {
     renderRegister();
     const user = userEvent.setup();
 
-    const passwordInput = screen.getByLabelText(/^contraseña/i);
+    const passwordInput = screen.getByLabelText(/^\W*contraseña/i);
     await user.type(passwordInput, 'NoNumbers!');
 
-    const submitButton = screen.getByRole('button', { name: /registrarse/i });
+    const submitButton = screen.getByRole('button', { name: /crear cuenta/i });
     await user.click(submitButton);
 
     await waitFor(() => {
@@ -124,13 +126,13 @@ describe('Register Component', () => {
     renderRegister();
     const user = userEvent.setup();
 
-    const passwordInput = screen.getByLabelText(/^contraseña/i);
+    const passwordInput = screen.getByLabelText(/^\W*contraseña/i);
     const confirmInput = screen.getByLabelText(/confirmar contraseña/i);
 
     await user.type(passwordInput, 'SecurePass123!');
     await user.type(confirmInput, 'DifferentPass123!');
 
-    const submitButton = screen.getByRole('button', { name: /registrarse/i });
+    const submitButton = screen.getByRole('button', { name: /crear cuenta/i });
     await user.click(submitButton);
 
     await waitFor(() => {
@@ -144,7 +146,7 @@ describe('Register Component', () => {
 
     const usernameInput = screen.getByLabelText(/usuario/i);
     const emailInput = screen.getByLabelText(/email/i);
-    const passwordInput = screen.getByLabelText(/^contraseña/i);
+    const passwordInput = screen.getByLabelText(/^\W*contraseña/i);
     const confirmInput = screen.getByLabelText(/confirmar contraseña/i);
 
     await user.type(usernameInput, 'validuser');
@@ -161,7 +163,7 @@ describe('Register Component', () => {
   it('should show login link', () => {
     renderRegister();
 
-    expect(screen.getByText(/¿Ya tiene cuenta/i)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /inicie sesión/i })).toBeInTheDocument();
+    expect(screen.getByText(/¿Ya tienes cuenta/i)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /inicia sesión/i })).toBeInTheDocument();
   });
 });

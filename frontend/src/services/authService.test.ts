@@ -17,21 +17,21 @@ describe('authService', () => {
       const token = 'test-jwt-token-123';
       authService.setToken(token);
 
-      expect(localStorage.getItem('authToken')).toBe(token);
+      expect(localStorage.getItem('auth_token')).toBe(token);
     });
 
     it('should overwrite existing token', () => {
       authService.setToken('old-token');
       authService.setToken('new-token');
 
-      expect(localStorage.getItem('authToken')).toBe('new-token');
+      expect(localStorage.getItem('auth_token')).toBe('new-token');
     });
   });
 
   describe('getToken', () => {
     it('should retrieve token from localStorage', () => {
       const token = 'test-jwt-token-123';
-      localStorage.setItem('authToken', token);
+      localStorage.setItem('auth_token', token);
 
       const result = authService.getToken();
 
@@ -47,7 +47,7 @@ describe('authService', () => {
 
   describe('isAuthenticated', () => {
     it('should return true when token exists', () => {
-      localStorage.setItem('authToken', 'valid-token');
+      localStorage.setItem('auth_token', 'valid-token');
 
       expect(authService.isAuthenticated()).toBe(true);
     });
@@ -57,7 +57,7 @@ describe('authService', () => {
     });
 
     it('should return false when token is empty string', () => {
-      localStorage.setItem('authToken', '');
+      localStorage.setItem('auth_token', '');
 
       expect(authService.isAuthenticated()).toBe(false);
     });
@@ -65,17 +65,17 @@ describe('authService', () => {
 
   describe('logout', () => {
     it('should remove token from localStorage', () => {
-      localStorage.setItem('authToken', 'test-token');
+      localStorage.setItem('auth_token', 'test-token');
       authService.logout();
 
-      expect(localStorage.getItem('authToken')).toBeNull();
+      expect(localStorage.getItem('auth_token')).toBeNull();
     });
 
     it('should be safe to call multiple times', () => {
       authService.logout();
       authService.logout();
 
-      expect(localStorage.getItem('authToken')).toBeNull();
+      expect(localStorage.getItem('auth_token')).toBeNull();
     });
   });
 

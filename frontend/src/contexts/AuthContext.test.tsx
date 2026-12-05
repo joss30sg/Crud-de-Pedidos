@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { renderHook, act } from '@testing-library/react';
+import { renderHook, act, waitFor } from '@testing-library/react';
 import { useAuth, AuthProvider } from '@/contexts/AuthContext';
 import { ReactNode } from 'react';
 
@@ -42,10 +42,10 @@ describe('AuthContext', () => {
       expect(result.current.error).toBeNull();
     });
 
-    it('should start in loading state', () => {
+    it('should finish loading when there is no saved session', async () => {
       const { result } = renderHook(() => useAuth(), { wrapper });
 
-      expect(result.current.isLoading).toBe(true);
+      await waitFor(() => expect(result.current.isLoading).toBe(false));
     });
   });
 
