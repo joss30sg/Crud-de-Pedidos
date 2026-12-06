@@ -91,6 +91,18 @@ npm run dev
 # ✅ Frontend ejecutándose en: http://localhost:3000
 ```
 
+### ⚡ Probar la API en 2 minutos (sin contraseñas)
+
+Con el backend corriendo en local, abre **http://localhost:5000/swagger** y:
+
+1. Abre **`GET /api/auth/demo-token`** → **Try it out** → **Execute**.
+   Por defecto obtienes el rol **User**; escribe `Admin` en `rol` para aprobar o rechazar pedidos y ver todos.
+2. Copia el valor de **`token`** de la respuesta (sin comillas).
+3. Pulsa **Authorize**, pégalo en **Bearer** y confirma.
+4. Prueba cualquier endpoint, por ejemplo **`GET /api/orders`** → **Try it out** → **Execute**.
+
+> Este endpoint solo existe en desarrollo; en producción responde 404.
+
 ### 🔐 Credenciales del Admin
 
 El repositorio **no guarda contraseñas ni claves**. Al crear la base de datos, el backend crea el usuario `admin`:
@@ -110,7 +122,7 @@ Si no defines `JwtSettings:SecretKey`, se genera una clave temporal en cada arra
 
 ---
 
-## � Guía Detallada de Ejecución
+## 📖 Guía Detallada de Ejecución
 
 ### Opción 1: Ejecución Manual (Recomendado para Desarrollo)
 
@@ -263,7 +275,7 @@ sqlcmd -S localhost\SQLEXPRESS -Q "SELECT @@VERSION"
 
 ---
 
-## �📚 Documentación de API
+## 📚 Documentación de API
 
 ### Endpoints de Autenticación
 

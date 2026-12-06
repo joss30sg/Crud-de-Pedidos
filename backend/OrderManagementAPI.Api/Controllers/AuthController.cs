@@ -202,11 +202,11 @@ public class AuthController : ControllerBase
     }
 
     /// <summary>
-    /// Genera un JWT Token de demostración para testing  
+    /// Genera un JWT de demostración para probar la API desde Swagger sin credenciales (solo en desarrollo)
     /// </summary>
     /// <remarks>
-    /// Este endpoint está diseñado solo para testing en Swagger.
-    /// Genera un token válido con ID de usuario demo para que puedas probar los endpoints protegidos.
+    /// Pensado para quien evalúa el proyecto en local. Por defecto entrega el rol User; con ?rol=Admin
+    /// entrega el rol de administrador para los endpoints que lo requieren. Fuera de Development responde 404.
     /// 
     /// Instrucciones:
     /// 1. Ejecuta este endpoint (GET /api/auth/demo-token)
@@ -218,27 +218,39 @@ public class AuthController : ControllerBase
     /// </remarks>
     /// <returns>JWT Token válido para testing</returns>
     /// <response code="200">Token de demostración generado exitosamente.</response>
+    /// <response code="404">Fuera del entorno de desarrollo.</response>
     [HttpGet("demo-token")]
-    public IActionResult GetDemoToken()
+    public IActionResult GetDemoToken(
+        [FromServices] IWebHostEnvironment environment,
+        [FromServices] IConfiguration configuration,
+        [FromQuery] string rol = "User")
     {
+        // Entrega un token sin credenciales: nunca debe estar disponible fuera de desarrollo
+        if (!environment.IsDevelopment())
+        {
+            return NotFound();
+        }
+
         try
         {
-            // Generar token de demostración para usuario ID 1
+            var role = rol.Equals("Admin", StringComparison.OrdinalIgnoreCase) ? "Admin" : "User";
             var demoToken = _jwtTokenService.GenerateToken(
                 userId: 1,
                 username: "demo_user",
-                role: "User"
+                role: role
             );
+            var minutes = configuration.GetValue("JwtSettings:ExpirationMinutes", 60);
 
-            _logger.LogInformation("[DEMO] Token de demostración generado para testing en Swagger");
+            _logger.LogInformation("[DEMO] Token de demostración generado (rol {Role})", role);
 
             return Ok(new 
             { 
                 success = true,
                 token = demoToken,
-                expiresIn = 3600,
+                role,
+                expiresIn = minutes * 60,
                 instructions = "Copia el token anterior e introdúcelo en el botón Authorize (arriba a la derecha)",
-                message = "Token de demostración válido por 60 minutos."
+                message = $"Token de demostración con rol {role}, válido por {minutes} minutos."
             });
         }
         catch (Exception ex)
