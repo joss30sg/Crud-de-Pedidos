@@ -73,7 +73,7 @@ dotnet build
 dotnet run --project OrderManagementAPI.Api
 
 # ✅ Backend ejecutándose en: http://localhost:5000
-# 📚 Swagger UI: http://localhost:5000/swagger
+# 📚 Swagger UI: http://localhost:5000 (la documentación está en la raíz)
 ```
 
 ### 🚀 Configuración Frontend
@@ -93,7 +93,12 @@ npm run dev
 
 ### ⚡ Probar la API en 2 minutos (sin contraseñas)
 
-Con el backend corriendo en local, abre **http://localhost:5000/swagger** y:
+Con el backend corriendo en local, abre **http://localhost:5000** (Swagger está en la raíz) y:
+
+> **Sin SQL Server:** arranca el backend en modo memoria con `Database__Provider=InMemory`
+> (PowerShell: `$env:Database__Provider="InMemory"; dotnet run --project OrderManagementAPI.Api`).
+> Los datos se reinician al cerrar la aplicación.
+
 
 1. Abre **`GET /api/auth/demo-token`** → **Try it out** → **Execute**.
    Por defecto obtienes el rol **User**; escribe `Admin` en `rol` para aprobar o rechazar pedidos y ver todos.
@@ -154,7 +159,7 @@ dotnet run --project OrderManagementAPI.Api
 
 # Esperado: "Application started" en la consola
 # Backend disponible en: http://localhost:5000
-# Swagger UI: http://localhost:5000/swagger
+# Swagger UI: http://localhost:5000 (en la raíz)
 ```
 
 #### Paso 3: Ejecutar Frontend (Terminal 2)

@@ -32,6 +32,13 @@ public static class ServiceCollectionExtensions
 
     private static IServiceCollection AddDatabaseServices(this IServiceCollection services, IConfiguration configuration)
     {
+        // Database__Provider=InMemory permite probar la API sin SQL Server; los datos se pierden al reiniciar
+        if (string.Equals(configuration["Database:Provider"], "InMemory", StringComparison.OrdinalIgnoreCase))
+        {
+            services.AddDbContext<ApplicationDbContext>(options => options.UseInMemoryDatabase("OrderManagementDB"));
+            return services;
+        }
+
         var connectionString = configuration.GetConnectionString("DefaultConnection")
             ?? throw new InvalidOperationException("ConnectionString 'DefaultConnection' no configurada en appsettings.json");
 

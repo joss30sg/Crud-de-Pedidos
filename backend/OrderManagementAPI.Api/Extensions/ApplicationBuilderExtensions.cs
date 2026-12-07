@@ -70,7 +70,14 @@ public static class ApplicationBuilderExtensions
         try
         {
             Log.Information("[MIGRACIONES] Aplicando migraciones de base de datos...");
-            await dbContext.Database.MigrateAsync();
+            if (dbContext.Database.IsRelational())
+            {
+                await dbContext.Database.MigrateAsync();
+            }
+            else
+            {
+                await dbContext.Database.EnsureCreatedAsync();
+            }
             Log.Information("[OK] Migraciones completadas");
 
             await DatabaseSeeder.SeedAsync(dbContext, logger, app.Configuration["Seed:AdminPassword"]);

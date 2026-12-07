@@ -429,7 +429,7 @@ curl -X POST http://localhost:5000/api/auth/login \
 
 ### Usar Postman
 
-1. Importar endpoints desde Swagger JSON: `http://localhost:5000/swagger/v1/swagger.json`
+1. Importar endpoints desde Swagger JSON: `http://localhost:5000/api-docs/v1/swagger.json`
 2. Configurar autorización tipo Bearer Token
 3. Usar token de login para endpoints protegidos
 
