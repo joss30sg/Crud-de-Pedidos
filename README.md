@@ -95,9 +95,12 @@ npm run dev
 
 Con el backend corriendo en local, abre **http://localhost:5000** (Swagger está en la raíz) y:
 
-> **Sin SQL Server:** arranca el backend en modo memoria con `Database__Provider=InMemory`
-> (PowerShell: `$env:Database__Provider="InMemory"; dotnet run --project OrderManagementAPI.Api`).
-> Los datos se reinician al cerrar la aplicación.
+**Elige la base de datos:**
+
+| Opción | Cuándo usarla | Cómo |
+|---|---|---|
+| **SQL Server** (por defecto) | Tienes SQL Server o SQL Express local | `dotnet run --project OrderManagementAPI.Api`. Usa `.SQLEXPRESS` y crea las tablas al arrancar. Para otro servidor define `ConnectionStrings__DefaultConnection`. |
+| **En memoria** | No tienes SQL Server | PowerShell: `$env:Database__Provider="InMemory"; dotnet run --project OrderManagementAPI.Api`. Los datos se reinician al cerrar. |
 
 
 1. Abre **`GET /api/auth/demo-token`** → **Try it out** → **Execute**.
