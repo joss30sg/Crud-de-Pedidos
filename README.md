@@ -93,14 +93,14 @@ npm run dev
 
 ### ⚡ Probar la API en 2 minutos (sin contraseñas)
 
-Con el backend corriendo en local, abre **http://localhost:5000** (Swagger está en la raíz) y:
-
-**Elige la base de datos:**
+**1. Elige la base de datos y arranca el backend** (desde la carpeta `backend`):
 
 | Opción | Cuándo usarla | Cómo |
 |---|---|---|
-| **SQL Server** (por defecto) | Tienes SQL Server o SQL Express local | `dotnet run --project OrderManagementAPI.Api`. Usa `.SQLEXPRESS` y crea las tablas al arrancar. Para otro servidor define `ConnectionStrings__DefaultConnection`. |
+| **SQL Server** (por defecto) | Tienes SQL Server o SQL Express local | `dotnet run --project OrderManagementAPI.Api`. Usa `.\SQLEXPRESS` y crea las tablas al arrancar. Para otro servidor define `ConnectionStrings__DefaultConnection`. |
 | **En memoria** | No tienes SQL Server | PowerShell: `$env:Database__Provider="InMemory"; dotnet run --project OrderManagementAPI.Api`. Los datos se reinician al cerrar. |
+
+**2. Abre http://localhost:5000** (Swagger está en la raíz) y:
 
 
 1. Abre **`GET /api/auth/demo-token`** → **Try it out** → **Execute**.
