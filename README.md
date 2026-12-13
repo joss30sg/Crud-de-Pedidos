@@ -484,8 +484,8 @@ cd backend
 # Ejecutar todos los tests
 dotnet test
 
-# Ejecutar con cobertura
-dotnet test /p:CollectCoverageFlag=true
+# Ejecutar con cobertura (Coverlet, sin migraciones; genera coverage.cobertura.xml en ./coverage)
+dotnet test --settings coverlet.runsettings --collect:"XPlat Code Coverage" --results-directory ./coverage
 ```
 
 ### Tests Frontend

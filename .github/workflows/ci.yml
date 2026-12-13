@@ -25,8 +25,35 @@ jobs:
       - name: Compilar la API
         run: dotnet build OrderManagementAPI.sln --configuration Release
 
-      - name: Pruebas
-        run: dotnet test OrderManagementAPI.Tests/OrderManagementAPI.Tests.csproj --configuration Release --verbosity normal
+      - name: Pruebas con cobertura (Coverlet)
+        run: dotnet test OrderManagementAPI.Tests/OrderManagementAPI.Tests.csproj --configuration Release --verbosity normal --settings coverlet.runsettings --collect:"XPlat Code Coverage" --results-directory ./coverage
+
+      - name: Resumen de cobertura
+        if: always()
+        run: |
+          f=$(find coverage -name coverage.cobertura.xml | head -1)
+          [ -z "$f" ] && { echo "::error::No se generó el reporte de cobertura"; exit 1; }
+          lr=$(grep -o 'line-rate="[0-9.]*"' "$f" | head -1 | cut -d'"' -f2)
+          br=$(grep -o 'branch-rate="[0-9.]*"' "$f" | head -1 | cut -d'"' -f2)
+          {
+            echo "### Cobertura backend (Coverlet)"
+            echo "| Líneas | Ramas |"
+            echo "|---|---|"
+            awk -v l="$lr" -v b="$br" 'BEGIN{printf "| %.1f%% | %.1f%% |\n", l*100, b*100}'
+          } >> "$GITHUB_STEP_SUMMARY"
+          # Mínimo de cobertura de líneas exigido (igual que JaCoCo en el proyecto Java)
+          min=70
+          pct=$(awk -v l="$lr" 'BEGIN{printf "%d", l*100}')
+          if [ "$pct" -lt "$min" ]; then echo "::error::Cobertura de líneas ${pct}% menor al mínimo de ${min}%"; exit 1; fi
+          echo "Cobertura de líneas ${pct}% (mínimo ${min}%)"
+
+      - name: Publicar reporte de cobertura
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cobertura-backend
+          path: backend/coverage/**/coverage.cobertura.xml
+          if-no-files-found: ignore
 
   frontend:
     name: Frontend (React + Vite)
